@@ -1,0 +1,104 @@
+### **Test Cases for Expense Tracker**
+
+---
+
+#### **Unit Tests:**
+
+1. **`add_expense()`**
+   - **Test:** Add a valid expense.
+     - **Input:** `amount=50.0, category="food", date="2023-10-01"`
+     - **Expected Output:** `"Expense added successfully."`
+   - **Test:** Add an expense with a negative amount.
+     - **Input:** `amount=-10.0, category="food", date="2023-10-01"`
+     - **Expected Output:** `ValueError("Amount must be positive.")`
+   - **Test:** Add an expense with an invalid category.
+     - **Input:** `amount=20.0, category="entertainment", date="2023-10-01"`
+     - **Expected Output:** `ValueError("Invalid category.")`
+   - **Test:** Add an expense with an invalid date format.
+     - **Input:** `amount=30.0, category="travel", date="2023/10/01"`
+     - **Expected Output:** `ValueError("Date must be in YYYY-MM-DD format and not in the future.")`
+   - **Test:** Add an expense with a future date.
+     - **Input:** `amount=40.0, category="shopping", date="2025-12-31"`
+     - **Expected Output:** `ValueError("Date must be in YYYY-MM-DD format and not in the future.")`
+
+2. **`view_all_expenses()`**
+   - **Test:** Retrieve all expenses when none exist.
+     - **Input:** `None`
+     - **Expected Output:** `[]`
+   - **Test:** Retrieve all expenses after adding one.
+     - **Input:** (After adding `{"amount": 50.0, "category": "food", "date": "2023-10-01"}`)
+     - **Expected Output:** `[{"amount": 50.0, "category": "food", "date": "2023-10-01"}]`
+
+3. **`get_total_expenses()`**
+   - **Test:** Calculate total when no expenses exist.
+     - **Input:** `None`
+     - **Expected Output:** `0.0`
+   - **Test:** Calculate total after adding multiple expenses.
+     - **Input:** (After adding `{"amount": 50.0, "category": "food", "date": "2023-10-01"}` and `{"amount": 30.0, "category": "travel", "date": "2023-10-02"}`)
+     - **Expected Output:** `80.0`
+
+4. **`get_expenses_by_category()`**
+   - **Test:** Retrieve expenses for a valid category.
+     - **Input:** `category="food"`
+     - **Expected Output:** `[{"amount": 50.0, "category": "food", "date": "2023-10-01"}]`
+   - **Test:** Retrieve expenses for an invalid category.
+     - **Input:** `category="entertainment"`
+     - **Expected Output:** `ValueError("Invalid category.")`
+   - **Test:** Retrieve expenses for a category with no matching entries.
+     - **Input:** `category="travel"`
+     - **Expected Output:** `[]`
+
+---
+
+#### **Edge Cases:**
+
+1. **`add_expense()`**
+   - **Test:** Add an expense with `amount=0`.
+     - **Input:** `amount=0.0, category="food", date="2023-10-01"`
+     - **Expected Output:** `ValueError("Amount must be positive.")`
+   - **Test:** Add an expense with an empty category.
+     - **Input:** `amount=10.0, category="", date="2023-10-01"`
+     - **Expected Output:** `ValueError("Invalid category.")`
+   - **Test:** Add an expense with a date in the past (e.g., `"2000-01-01"`).
+     - **Input:** `amount=10.0, category="food", date="2000-01-01"`
+     - **Expected Output:** `"Expense added successfully."`
+   - **Test:** Add an expense with a date in the exact current year but future month/day.
+     - **Input:** `amount=10.0, category="food", date="2023-12-31"` (if today is before Dec 31, 2023)
+     - **Expected Output:** `ValueError("Date must be in YYYY-MM-DD format and not in the future.")`
+
+2. **`view_all_expenses()`**
+   - **Test:** Retrieve expenses after multiple additions and deletions (if applicable).
+     - **Input:** (After adding and removing expenses)
+     - **Expected Output:** `[...]` (list of remaining expenses)
+
+3. **`get_total_expenses()`**
+   - **Test:** Calculate total after adding a very large expense.
+     - **Input:** `amount=1000000.0, category="shopping", date="2023-10-01"`
+     - **Expected Output:** `1000000.0`
+
+4. **`get_expenses_by_category()`**
+   - **Test:** Retrieve expenses for a category with mixed-case input.
+     - **Input:** `category="FOOD"`
+     - **Expected Output:** `[{"amount": 50.0, "category": "food", "date": "2023-10-01"}]`
+   - **Test:** Retrieve expenses for a category with leading/trailing whitespace.
+     - **Input:** `category=" food "`
+     - **Expected Output:** `[{"amount": 50.0, "category": "food", "date": "2023-10-01"}]`
+
+---
+
+#### **Expected Outputs:**
+
+| **Function**               | **Test Case**                          | **Expected Output**                          |
+|----------------------------|----------------------------------------|----------------------------------------------|
+| `add_expense()`            | Valid expense                          | `"Expense added successfully."`              |
+|                            | Negative amount                        | `ValueError("Amount must be positive.")`     |
+|                            | Invalid category                       | `ValueError("Invalid category.")`            |
+|                            | Invalid date format                    | `ValueError("Date must be in YYYY-MM-DD format and not in the future.")` |
+|                            | Future date                            | `ValueError("Date must be in YYYY-MM-DD format and not in the future.")` |
+| `view_all_expenses()`      | No expenses                            | `[]`                                         |
+|                            | After adding one expense               | `[{"amount": 50.0, "category": "food", "date": "2023-10-01"}]` |
+| `get_total_expenses()`     | No expenses                            | `0.0`                                        |
+|                            | After adding multiple expenses         | `80.0`                                       |
+| `get_expenses_by_category()` | Valid category (e.g., "food")        | `[{"amount": 50.0, "category": "food", "date": "2023-10-01"}]` |
+|                            | Invalid category                       | `ValueError("Invalid category.")`            |
+|                            | No matching expenses                   | `[]`                                         |

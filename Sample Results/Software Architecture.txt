@@ -1,0 +1,157 @@
+### System Design for Expense Tracker
+
+**Language:** Python
+
+**Modules:**
+1. `expense_tracker.py` (Main module containing all core logic)
+2. `validators.py` (Input validation utilities)
+3. `storage.py` (In-memory data storage)
+
+**Functions:**
+
+#### `expense_tracker.py`
+```python
+def add_expense(amount: float, category: str, date: str) -> str:
+    """
+    Add a new expense to the tracker.
+
+    Args:
+        amount: Positive float representing the expense amount.
+        category: String representing the expense category.
+        date: String in 'YYYY-MM-DD' format.
+
+    Returns:
+        Success or error message.
+    """
+    # Validate inputs
+    validation_result = validate_inputs(amount, category, date)
+    if not validation_result["is_valid"]:
+        return validation_result["error_message"]
+
+    # Store the expense
+    store_expense(amount, category, date)
+    return "Expense added successfully."
+
+def view_all_expenses() -> list[dict]:
+    """
+    Retrieve all stored expenses.
+
+    Returns:
+        List of expense dictionaries (each with amount, category, date).
+    """
+    return get_all_expenses()
+
+def get_total_expenses() -> float:
+    """
+    Calculate the total of all expenses.
+
+    Returns:
+        Sum of all expense amounts (float).
+    """
+    expenses = get_all_expenses()
+    return sum(expense["amount"] for expense in expenses)
+
+def get_expenses_by_category(category: str) -> list[dict]:
+    """
+    Retrieve expenses filtered by category.
+
+    Args:
+        category: String representing the expense category.
+
+    Returns:
+        List of expense dictionaries for the specified category.
+    """
+    # Validate category
+    if not is_valid_category(category):
+        return []
+
+    expenses = get_all_expenses()
+    return [expense for expense in expenses if expense["category"] == category]
+```
+
+#### `validators.py`
+```python
+from datetime import datetime
+
+def validate_inputs(amount: float, category: str, date: str) -> dict:
+    """
+    Validate expense inputs.
+
+    Args:
+        amount: Expense amount.
+        category: Expense category.
+        date: Expense date in 'YYYY-MM-DD' format.
+
+    Returns:
+        Dictionary with 'is_valid' (bool) and 'error_message' (str).
+    """
+    if amount <= 0:
+        return {"is_valid": False, "error_message": "Invalid amount. Amount must be positive."}
+
+    if not is_valid_category(category):
+        return {"is_valid": False, "error_message": "Invalid category."}
+
+    if not is_valid_date(date):
+        return {"is_valid": False, "error_message": "Invalid date. Date must be in YYYY-MM-DD format and not in the future."}
+
+    return {"is_valid": True, "error_message": ""}
+
+def is_valid_category(category: str) -> bool:
+    """
+    Check if the category is valid.
+
+    Args:
+        category: Expense category.
+
+    Returns:
+        True if valid, False otherwise.
+    """
+    valid_categories = ["food", "travel", "shopping"]
+    return category.lower() in valid_categories
+
+def is_valid_date(date: str) -> bool:
+    """
+    Check if the date is valid and not in the future.
+
+    Args:
+        date: Date string in 'YYYY-MM-DD' format.
+
+    Returns:
+        True if valid, False otherwise.
+    """
+    try:
+        expense_date = datetime.strptime(date, "%Y-%m-%d").date()
+        today = datetime.now().date()
+        return expense_date <= today
+    except ValueError:
+        return False
+```
+
+#### `storage.py`
+```python
+_expenses = []
+
+def store_expense(amount: float, category: str, date: str) -> None:
+    """
+    Store an expense in memory.
+
+    Args:
+        amount: Expense amount.
+        category: Expense category.
+        date: Expense date.
+    """
+    _expenses.append({
+        "amount": amount,
+        "category": category,
+        "date": date
+    })
+
+def get_all_expenses() -> list[dict]:
+    """
+    Retrieve all stored expenses.
+
+    Returns:
+        List of expense dictionaries.
+    """
+    return _expenses.copy()
+```

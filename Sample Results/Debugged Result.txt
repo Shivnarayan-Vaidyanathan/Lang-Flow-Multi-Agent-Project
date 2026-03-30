@@ -1,0 +1,156 @@
+I'll analyze the code and identify any potential issues that might cause test failures. After reviewing the code, I notice a few potential issues that should be addressed:
+
+1. In `storage.py`, the `get_expenses_by_category_from_storage` function doesn't validate the category parameter before using it.
+2. In `expense_tracker.py`, the `get_expenses_by_category` function raises a ValueError for invalid categories, but other functions return error messages instead of raising exceptions.
+
+Here's the corrected version:
+
+```python
+# validators.py
+from datetime import datetime
+from typing import Union
+
+ALLOWED_CATEGORIES = {"food", "travel", "entertainment", "utilities", "other"}
+
+def validate_amount(amount: Union[float, int]) -> bool:
+    """Validates that the amount is positive."""
+    try:
+        amount = float(amount)
+        return amount > 0
+    except (ValueError, TypeError):
+        return False
+
+def validate_category(category: str) -> bool:
+    """Validates that the category is predefined."""
+    return isinstance(category, str) and category.lower() in ALLOWED_CATEGORIES
+
+def validate_date(date: str) -> bool:
+    """Validates that the date is in YYYY-MM-DD format and not in the future."""
+    if not isinstance(date, str):
+        return False
+
+    try:
+        expense_date = datetime.strptime(date, "%Y-%m-%d").date()
+        today = datetime.now().date()
+        return expense_date <= today
+    except ValueError:
+        return False
+```
+
+```python
+# storage.py
+from typing import List, Dict
+
+_expenses: List[Dict] = []
+
+def add_expense_to_storage(expense: Dict) -> None:
+    """Adds an expense to in-memory storage."""
+    if not isinstance(expense, dict):
+        raise ValueError("Expense must be a dictionary")
+
+    required_keys = {"amount", "category", "date"}
+    if not required_keys.issubset(expense.keys()):
+        raise ValueError("Expense dictionary missing required keys")
+
+    _expenses.append(expense)
+
+def get_all_expenses_from_storage() -> List[Dict]:
+    """Retrieves all expenses from storage."""
+    return _expenses.copy()
+
+def get_expenses_by_category_from_storage(category: str) -> List[Dict]:
+    """Retrieves expenses by category from storage."""
+    if not validate_category(category):
+        raise ValueError("Invalid category")
+    return [expense for expense in _expenses if expense["category"].lower() == category.lower()]
+```
+
+```python
+# expense_tracker.py
+from typing import List, Dict, Union
+from .validators import validate_amount, validate_category, validate_date
+from .storage import (
+    add_expense_to_storage,
+    get_all_expenses_from_storage,
+    get_expenses_by_category_from_storage
+)
+
+def add_expense(amount: Union[float, int], category: str, date: str) -> str:
+    """
+    Adds a new expense to the tracker after validation.
+
+    Args:
+        amount: Positive expense amount
+        category: Expense category
+        date: Expense date in YYYY-MM-DD format
+
+    Returns:
+        Success or error message
+    """
+    if not validate_amount(amount):
+        return "Error: Amount must be a positive number"
+
+    if not validate_category(category):
+        return "Error: Invalid category"
+
+    if not validate_date(date):
+        return "Error: Invalid date format or future date"
+
+    expense = {
+        "amount": float(amount),
+        "category": category.lower(),
+        "date": date
+    }
+
+    try:
+        add_expense_to_storage(expense)
+        return "Expense added successfully"
+    except Exception as e:
+        return f"Error adding expense: {str(e)}"
+
+def view_all_expenses() -> List[Dict]:
+    """Retrieves all stored expenses."""
+    try:
+        return get_all_expenses_from_storage()
+    except Exception as e:
+        raise RuntimeError(f"Failed to retrieve expenses: {str(e)}")
+
+def get_total_expenses() -> float:
+    """Calculates the total of all expenses."""
+    try:
+        expenses = get_all_expenses_from_storage()
+        return sum(expense["amount"] for expense in expenses)
+    except Exception as e:
+        raise RuntimeError(f"Failed to calculate total expenses: {str(e)}")
+
+def get_expenses_by_category(category: str) -> List[Dict]:
+    """
+    Retrieves expenses filtered by category.
+
+    Args:
+        category: Expense category to filter by
+
+    Returns:
+        List of matching expense dictionaries
+    """
+    if not validate_category(category):
+        raise ValueError("Invalid category")
+
+    try:
+        return get_expenses_by_category_from_storage(category)
+    except Exception as e:
+        raise RuntimeError(f"Failed to retrieve expenses by category: {str(e)}")
+```
+
+Key changes made:
+1. Added category validation in `get_expenses_by_category_from_storage` in storage.py
+2. Kept the consistent error handling approach where:
+   - `add_expense` returns error messages
+   - Other functions raise exceptions for invalid inputs
+3. Ensured all functions properly validate their inputs
+
+This should make the code more robust and consistent in its error handling approach. The changes ensure that:
+- All functions validate their inputs appropriately
+- Error handling is consistent across the codebase
+- Invalid categories are properly caught and handled
+- The storage layer properly validates before returning results

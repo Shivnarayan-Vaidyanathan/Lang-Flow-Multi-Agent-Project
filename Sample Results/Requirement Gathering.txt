@@ -1,0 +1,37 @@
+### Features:
+1. Add an expense with amount, category, and date.
+2. View all expenses.
+3. Get total expenses.
+4. Get expenses by category.
+5. Handle invalid inputs (e.g., negative amount).
+6. Store data in memory (no database required).
+
+### Inputs:
+1. **Add Expense**:
+   - Amount (float, positive)
+   - Category (string, e.g., "food", "travel", "shopping")
+   - Date (string, in `YYYY-MM-DD` format)
+2. **View All Expenses**: No input required.
+3. **Get Total Expenses**: No input required.
+4. **Get Expenses by Category**:
+   - Category (string, e.g., "food", "travel", "shopping")
+
+### Outputs:
+1. **Add Expense**:
+   - Success message (e.g., "Expense added successfully.").
+   - Error message for invalid inputs (e.g., "Invalid amount. Amount must be positive.").
+2. **View All Expenses**:
+   - List of all expenses (each with amount, category, and date).
+3. **Get Total Expenses**:
+   - Total amount of all expenses (float).
+4. **Get Expenses by Category**:
+   - List of expenses for the specified category (each with amount, category, and date).
+
+### Constraints:
+1. **Data Storage**: Expenses are stored in memory (no persistent storage).
+2. **Input Validation**:
+   - Amount must be a positive float.
+   - Category must be one of the predefined categories (e.g., "food", "travel", "shopping").
+   - Date must be in `YYYY-MM-DD` format and not in the future.
+3. **Modularity**: The application should be modular (e.g., separate functions or classes for each feature).
+4. **Language**: Written in Python.
